@@ -24,7 +24,7 @@ const RippleShell = ({ children }: { children: ReactNode }) => {
   if (!enabled) return <>{children}</>;
 
   return (
-    <WaterWaveWrapper imageUrl="" dropRadius="3" perturbance="3" resolution="512">
+    <WaterWaveWrapper imageUrl="" dropRadius="3" perturbance="3" resolution="2048">
       {() => children}
     </WaterWaveWrapper>
   );
