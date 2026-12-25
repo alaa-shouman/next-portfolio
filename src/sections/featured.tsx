@@ -3,6 +3,7 @@ import FeaturedCard from '@/components/card/FeaturedCard'
 import Heading from '@/components/heading/Heading'
 import { useState } from 'react'
 import type { Project, SectionHeading } from '@/types/content'
+import { caseStudyHrefForProject } from '@/data/caseStudies'
 
 const Featured = ({
     heading,
@@ -36,6 +37,7 @@ const Featured = ({
                         googlePlay={project.googlePlay}
                         appStore={project.appStore}
                         technologies={project.technologies}
+                        caseStudyHref={caseStudyHrefForProject(project.id)}
                     />
                 ))}
             </div>

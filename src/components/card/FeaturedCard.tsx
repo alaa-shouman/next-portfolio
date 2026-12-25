@@ -1,7 +1,8 @@
 import { FC, ReactNode, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import Image, { StaticImageData } from "next/image";
-import { FaApple, FaExternalLinkAlt, FaGithub, FaGooglePlay, FaTimes } from "react-icons/fa";
+import Link from "next/link";
+import { FaApple, FaArrowRight, FaExternalLinkAlt, FaGithub, FaGooglePlay, FaTimes } from "react-icons/fa";
 import { motion, AnimatePresence } from "framer-motion";
 import { sanityImageLoader, isSanityImage } from "@/sanity/imageLoader";
 
@@ -23,6 +24,7 @@ interface FeaturedCardProps {
   googlePlay?: string;
   appStore?: string;
   technologies?: Technology[];
+  caseStudyHref?: string;
 }
 
 // Animated text component that reveals text word by word
@@ -99,7 +101,8 @@ const MobileDescriptionOverlay: FC<{
   title: string;
   description: string;
   technologies?: Technology[];
-}> = ({ isOpen, onClose, title, description, technologies }) => {
+  caseStudyHref?: string;
+}> = ({ isOpen, onClose, title, description, technologies, caseStudyHref }) => {
   return (
     <AnimatePresence>
       {isOpen && (
@@ -170,6 +173,16 @@ const MobileDescriptionOverlay: FC<{
                     {description}
                   </p>
 
+                  {caseStudyHref && (
+                    <Link
+                      href={caseStudyHref}
+                      className="inline-flex items-center gap-2 rounded-full bg-primary-foreground px-4 py-2 text-sm font-medium text-black"
+                    >
+                      Read case study
+                      <FaArrowRight className="h-3 w-3" />
+                    </Link>
+                  )}
+
                   {/* Technologies in overlay */}
                   {technologies && technologies.length > 0 && (
                     <motion.div
@@ -227,7 +240,8 @@ const FeaturedCard: FC<FeaturedCardProps> = ({
   link,
   googlePlay,
   appStore,
-  technologies
+  technologies,
+  caseStudyHref
 }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [showMobileOverlay, setShowMobileOverlay] = useState(false);
@@ -284,6 +298,16 @@ const FeaturedCard: FC<FeaturedCardProps> = ({
           active ? "shadow-xl z-10" : ""
         )}
         onClick={handleCardClick}
+        role="button"
+        tabIndex={0}
+        aria-pressed={active}
+        aria-label={`Show ${title}`}
+        onKeyDown={(e) => {
+          if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
+            e.preventDefault();
+            handleCardClick();
+          }
+        }}
         layout
         initial={false}
         animate={{
@@ -565,6 +589,22 @@ const FeaturedCard: FC<FeaturedCardProps> = ({
           >
             {tag}
           </motion.span>
+
+          {caseStudyHref && (
+            <Link
+              href={caseStudyHref}
+              onClick={(e) => e.stopPropagation()}
+              className={cn(
+                "ml-2 inline-flex items-center gap-1.5 text-sm px-3 py-1 rounded-full transition-colors duration-300",
+                active
+                  ? "bg-primary-foreground text-black hover:opacity-85"
+                  : "bg-primary-background/50 text-secondary-foreground hover:text-primary-foreground"
+              )}
+            >
+              Case study
+              <FaArrowRight className="h-2.5 w-2.5" />
+            </Link>
+          )}
         </motion.div>
 
         {/* Active indicator glow */}
@@ -591,6 +631,7 @@ const FeaturedCard: FC<FeaturedCardProps> = ({
           title={title}
           description={description}
           technologies={technologies}
+          caseStudyHref={caseStudyHref}
         />
       )}
     </>

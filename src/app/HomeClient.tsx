@@ -17,27 +17,16 @@ const WaterWaveWrapper = dynamic(
   { ssr: false },
 );
 
-/**
- * Holds everything that needs the browser — the viewport check and the WebGL
- * water-wave wrapper — so the page itself can stay a Server Component and
- * fetch content on the server.
- */
 export default function HomeClient({ content }: { content: PortfolioContent }) {
-  const [isMobile, setIsMobile] = useState(false);
+  const [rippleEnabled, setRippleEnabled] = useState(false);
 
+  // Decided once: toggling it later swaps the root tree and remounts the whole page.
   useEffect(() => {
-    const checkMobile = () => {
-      setIsMobile(
-        window.innerWidth < 768 ||
-          /Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
-            navigator.userAgent,
-          ),
-      );
-    };
-
-    checkMobile();
-    window.addEventListener("resize", checkMobile);
-    return () => window.removeEventListener("resize", checkMobile);
+    const mobile =
+      window.innerWidth < 768 ||
+      /Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setRippleEnabled(!mobile && !reducedMotion);
   }, []);
 
   const body = (
@@ -49,17 +38,13 @@ export default function HomeClient({ content }: { content: PortfolioContent }) {
     </div>
   );
 
-  if (isMobile) {
+  // The ripple wrapper is client-only (ssr: false), so it must never be the first render or the server HTML is empty.
+  if (!rippleEnabled) {
     return body;
   }
 
   return (
-    <WaterWaveWrapper
-      imageUrl=""
-      dropRadius="3 "
-      perturbance="3"
-      resolution="2048"
-    >
+    <WaterWaveWrapper imageUrl="" dropRadius="3" perturbance="3" resolution="512">
       {() => body}
     </WaterWaveWrapper>
   );
