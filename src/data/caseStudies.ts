@@ -42,7 +42,6 @@ export interface CaseStudy {
   stats: CaseStudyStat[];
   statsNote?: string;
   intro: CaseStudySection[];
-  showDiagram?: boolean;
   decisions: CaseStudyDecision[];
   incident?: CaseStudySection;
   shots: CaseStudyShot[];
@@ -78,54 +77,49 @@ export const caseStudies: CaseStudy[] = [
       {
         heading: "The problem",
         body:
-          "Drivers were on a third-party app WEEL could not change. Business customers had wired their systems to that app's webhook events, so the new app had to produce the same events, in the same shape, from day one. Otherwise every customer integration would break on launch day.",
+          "Drivers were on a third-party app WEEL could not change. WEEL needed its own driver app, fast, and the business customers already integrated with WEEL had to keep working through the switch.",
       },
       {
         heading: "The 3-day launch",
         body:
-          "I built the React Native app while my teammate built the first backend. Version one did only what a driver needs to finish a trip: go online, get an offer, accept it, move through the stops and take proof of delivery. Schedules, earnings, points and chat came in the months after, on top of real-time offers over WebSockets and background GPS that keeps reporting with the screen off.",
+          "I built the React Native app while my teammate built the first backend. Version one did only what a driver needs to finish a trip: go online, get an offer, accept it, move through the stops and take proof of delivery. Schedules, earnings, points and chat came in the months after.",
       },
     ],
-    showDiagram: true,
     decisions: [
       {
-        title: "Keep the old webhook contract instead of migrating customers",
+        title: "Ship fixes over the air, not through the stores",
         problem:
-          "Customers parsed the old provider's events. Asking each of them to change their code would have delayed the switch by months.",
-        options:
-          "Ask customers to migrate, put a translation layer in front of a new format, or emit the old events ourselves.",
+          "A store release takes hours to days to review, and drivers update late. A bug in the trip flow would stop drivers working until every phone updated.",
+        options: "Store releases only, a remote kill switch per feature, or over-the-air JavaScript updates.",
         choice:
-          "We emit the same events from our own pipeline and check them against a recorded window of the old provider's real events. Every status change goes through one function with an ordering guard, so a late or repeated event can never move an order backwards.",
-        result:
-          "Customers kept their existing integrations through the switch. Every webhook is signed and retried with backoff; the few that keep failing land in a dead-letter queue that we replay.",
+          "Over-the-air updates for everything that does not touch native code, with store builds reserved for native changes.",
+        result: "Most fixes reach every driver within minutes of release. It is what let us recover from the incident below in 41 minutes.",
+      },
+      {
+        title: "Keep location reporting alive with the screen off",
+        problem:
+          "Drivers lock their phones between stops. If location stops when the app is in the background, customers lose live tracking mid-trip.",
+        options: "Foreground-only tracking, polling when the app opens, or a background location task.",
+        choice:
+          "A background location task that keeps reporting while the phone is locked, with batching so it does not drain the battery.",
+        result: "Tracking keeps working through a whole shift, on both iOS and Android.",
       },
       {
         title: "Move the APIs next to the database",
         problem:
-          "Our managed Postgres runs in East Asia, but the APIs and background jobs ran in Europe. Every request crossed continents several times before a driver saw a response.",
+          "Our managed database runs in one region, but the APIs and background jobs ran on another continent. Every request crossed continents several times before a driver saw a response.",
         options: "Migrate the database, or move the compute to the database.",
         choice:
-          "Moving the database meant a risky live migration with money tables in it. Compute is stateless, so I moved the driver API, admin API, webhook services and jobs to the hosting region closest to the database.",
-        result:
-          "Every database round trip went from cross-continent to regional, with no data migration and a one-line revert per service.",
-      },
-      {
-        title: "Gate money behind an audit, not behind people",
-        problem:
-          "Customer invoices and driver payouts both come from the same trip data. A wrong distance or a missed discount reaches a customer's invoice and a driver's pay at once.",
-        options: "Review every invoice by hand, trust the data and fix mistakes later, or hold only the orders that look wrong.",
-        choice:
-          "An audit step flags orders whose numbers do not add up and holds them before they are pushed to the accounting system. Every fix updates the invoice line and the driver bill together, and paid documents are never touched.",
-        result:
-          "Finance reviews a short list of flagged orders instead of every invoice line.",
+          "Moving the database meant a risky live migration. Compute is stateless, so I moved the APIs and jobs to the hosting region closest to the database.",
+        result: "Every database round trip became regional, with no data migration and a one-line revert per service.",
       },
     ],
     incident: {
       heading: "Incident: a release crashed the trip screen for every driver",
       points: [
         "Symptom: right after an over-the-air release, drivers opening a trip saw \"Something went wrong\". It hit every driver, not only users of the new feature.",
-        "Diagnosis: the app uses React Compiler, which only treats functions named use* as hooks. A new state store was named proofStore, so the compiler memoized the call, the hook order changed and the screen threw.",
-        "Fix: renamed it to useOperatorProofStore and shipped a new over-the-air update. The fix was committed 41 minutes after the release.",
+        "Diagnosis: the app uses React Compiler, which only treats functions named use* as hooks. A new state store was not named that way, so the compiler memoized the call, the hook order changed and the screen threw.",
+        "Fix: renamed the store and shipped a new over-the-air update. The fix was committed 41 minutes after the release.",
         "After: type checks, lint and tests had all passed on the broken build; only a real device caught it. Every update that touches a shared screen now gets a device test first, and stores must use the use prefix.",
       ],
     },
@@ -137,7 +131,7 @@ export const caseStudies: CaseStudy[] = [
       { src: "/work/weel-driver/05-earnings.jpg", alt: "Earnings screen with a monthly total, daily bars and a fare breakdown", caption: "Earnings" },
       { src: "/work/weel-driver/06-gold-unlocked.jpg", alt: "Profile screen with the points total and the Gold tier unlocked", caption: "Points and Gold" },
     ],
-    stack: ["React Native", "Expo", "TypeScript", "Python / Django", "PostgreSQL", "WebSockets", "Fly.io", "REST integrations"],
+    stack: ["React Native", "Expo", "TypeScript", "Python / Django", "PostgreSQL", "WebSockets"],
     links: [{ label: "Download the app", href: "https://dispatch.weel.ae/download" }],
   },
   {
@@ -179,8 +173,8 @@ export const caseStudies: CaseStudy[] = [
       {
         title: "Show money, never compute it",
         problem:
-          "Prices, cancellation charges and wait charges have many rules. If the app calculated any of them, sooner or later the app and the invoice would disagree.",
-        options: "Mirror the pricing rules in the app, or treat the server as the only source of every amount.",
+          "Prices follow business rules that change. If the app calculated any amount itself, sooner or later the app and the invoice would disagree.",
+        options: "Mirror the rules in the app, or treat the server as the only source of every amount.",
         choice: "The app never computes an amount. It shows what the server returns and only formats it, in dirhams and Dubai time.",
         result: "There is no second copy of the pricing rules to drift, so what a rider sees is what lands on the company's invoice.",
       },

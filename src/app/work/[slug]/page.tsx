@@ -6,7 +6,6 @@ import { FaArrowLeft, FaArrowRight } from "react-icons/fa";
 import { caseStudies, getCaseStudy, type CaseStudySection } from "@/data/caseStudies";
 import { SITE_URL } from "@/sanity/metadata";
 import CaseVideo from "@/components/case-study/CaseVideo";
-import DriverArchitecture from "@/components/case-study/DriverArchitecture";
 import RippleShell from "@/components/visualEffects/RippleShell";
 import ShinyText from "@/components/visualEffects/Shiny";
 
@@ -138,15 +137,6 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
             <TextSection key={section.heading} section={section} accent={study.accent} />
           ))}
 
-          {study.showDiagram && (
-            <Section heading="How it fits together">
-              <p>
-                Drivers talk to one API over WebSockets. Every status change goes through a single pipeline before it is
-                stored and sent to customers, and money leaves only through an audited job.
-              </p>
-              <DriverArchitecture accent={study.accent} />
-            </Section>
-          )}
 
           <section aria-labelledby="decisions-heading">
             <h2 id="decisions-heading" className="reveal font-oswald text-5xl font-normal md:text-7xl">
