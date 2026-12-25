@@ -7,6 +7,8 @@ import { caseStudies, getCaseStudy, type CaseStudySection } from "@/data/caseStu
 import { SITE_URL } from "@/sanity/metadata";
 import CaseVideo from "@/components/case-study/CaseVideo";
 import DriverArchitecture from "@/components/case-study/DriverArchitecture";
+import RippleShell from "@/components/visualEffects/RippleShell";
+import ShinyText from "@/components/visualEffects/Shiny";
 
 export const dynamicParams = false;
 
@@ -39,8 +41,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 const Section = ({ heading, children }: { heading: string; children: React.ReactNode }) => (
-  <section className="grid gap-4 md:grid-cols-[220px_1fr] md:gap-10">
-    <h2 className="text-lg font-semibold">{heading}</h2>
+  <section className="reveal grid gap-4 md:grid-cols-[220px_1fr] md:gap-10">
+    <h2 className="font-oswald text-2xl font-normal md:text-3xl">{heading}</h2>
     <div className="min-w-0 space-y-4 leading-relaxed text-primary-foreground/80">{children}</div>
   </section>
 );
@@ -70,8 +72,10 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
 
   const next = caseStudies[(caseStudies.indexOf(study) + 1) % caseStudies.length];
   const oddStats = study.stats.length % 2 === 1;
+  const [firstWord, ...restWords] = study.name.split(" ");
 
   return (
+    <RippleShell>
     <main className="relative min-h-screen text-primary-foreground">
       <div className="mx-auto max-w-5xl px-6 pt-10 pb-24 md:px-10">
         <Link
@@ -83,18 +87,23 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
         </Link>
 
         <header className="mt-10">
-          <p className="text-xs uppercase tracking-[0.25em]" style={{ color: study.accent }}>
-            Case study
+          <p className="intro-up text-xs uppercase tracking-[0.25em]">
+            <ShinyText text="Case study" speed={3} />
           </p>
-          <h1 className="mt-3 text-5xl font-semibold tracking-tight md:text-7xl">{study.name}</h1>
-          <p className="mt-4 max-w-3xl text-xl text-balance text-primary-foreground/80 md:text-2xl">{study.tagline}</p>
+          <h1 className="intro-up-2 mt-3 font-oswald text-[17vw] leading-[90%] md:text-[9vw] lg:text-[8rem]">
+            <span className="font-normal">{firstWord}</span>{" "}
+            <span className="font-light italic" style={{ color: study.accent }}>
+              {restWords.join(" ")}
+            </span>
+          </h1>
+          <p className="intro-up-3 mt-6 max-w-3xl text-xl text-balance text-primary-foreground/80 md:text-2xl">{study.tagline}</p>
         </header>
 
-        <div className="mt-10 overflow-hidden rounded-2xl border border-border bg-secondary-background">
+        <div className="intro-up-3 mt-10 overflow-hidden rounded-2xl border border-border bg-secondary-background">
           <CaseVideo src={study.video} poster={study.poster} label={study.name} />
         </div>
 
-        <dl className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4">
+        <dl className="reveal mt-8 grid grid-cols-2 gap-4 md:grid-cols-4">
           {study.facts.map((fact) => (
             <div key={fact.label} className="rounded-xl bg-primary-background px-4 py-3">
               <dt className="text-xs uppercase tracking-wider text-secondary-foreground">{fact.label}</dt>
@@ -103,11 +112,11 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
           ))}
         </dl>
 
-        <p className="mt-12 max-w-3xl text-lg leading-relaxed text-primary-foreground/85">{study.summary}</p>
+        <p className="reveal mt-12 max-w-3xl text-lg leading-relaxed text-primary-foreground/85">{study.summary}</p>
 
         {study.stats.length > 0 && (
-          <section aria-label="Results" className="mt-12">
-            <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-border md:grid-cols-3">
+          <section aria-label="Results" className="reveal mt-12">
+            <div className={`grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-border ${study.stats.length % 4 === 0 ? "md:grid-cols-4" : "md:grid-cols-3"}`}>
               {study.stats.map((stat, i) => (
                 <div
                   key={stat.label}
@@ -140,14 +149,14 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
           )}
 
           <section aria-labelledby="decisions-heading">
-            <h2 id="decisions-heading" className="text-2xl font-semibold">
+            <h2 id="decisions-heading" className="reveal font-oswald text-5xl font-normal md:text-7xl">
               Key decisions
             </h2>
             <div className="mt-8 space-y-8">
               {study.decisions.map((decision, i) => (
-                <article key={decision.title} className="rounded-2xl border border-border bg-secondary-background p-6 md:p-8">
-                  <p className="text-xs uppercase tracking-wider" style={{ color: study.accent }}>
-                    Decision {i + 1}
+                <article key={decision.title} className="reveal rounded-2xl border border-border bg-secondary-background p-6 md:p-8">
+                  <p className="font-coda text-sm" style={{ color: study.accent }}>
+                    {String(i + 1).padStart(2, "0")}
                   </p>
                   <h3 className="mt-2 text-xl font-semibold">{decision.title}</h3>
                   <dl className="mt-5 grid gap-5 text-primary-foreground/80 md:grid-cols-2">
@@ -174,12 +183,12 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
         </div>
 
         <section aria-labelledby="screens-heading" className="mt-20">
-          <h2 id="screens-heading" className="text-lg font-semibold">
+          <h2 id="screens-heading" className="reveal font-oswald text-5xl font-normal md:text-7xl">
             Screens
           </h2>
           <div className="-mx-6 mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-4 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0">
             {study.shots.map((shot) => (
-              <figure key={shot.src} className="w-[62%] shrink-0 snap-center sm:w-[40%] md:w-auto">
+              <figure key={shot.src} className="reveal w-[62%] shrink-0 snap-center sm:w-[40%] md:w-auto">
                 <Image
                   src={shot.src}
                   alt={shot.alt}
@@ -208,7 +217,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
           </Section>
         </div>
 
-        <div className="mt-16 flex flex-wrap gap-3">
+        <div className="reveal mt-16 flex flex-wrap gap-3">
           {study.links.map((link) => (
             <a
               key={link.href}
@@ -227,12 +236,13 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
           <Link href={`/work/${next.slug}`} className="group mt-24 flex items-center justify-between border-t border-border pt-8">
             <span>
               <span className="block text-xs uppercase tracking-wider text-secondary-foreground">Next case study</span>
-              <span className="mt-1 block text-2xl font-semibold">{next.name}</span>
+              <span className="mt-1 block font-oswald text-4xl md:text-6xl">{next.name}</span>
             </span>
             <FaArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
           </Link>
         )}
       </div>
     </main>
+    </RippleShell>
   );
 }
