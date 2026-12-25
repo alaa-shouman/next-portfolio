@@ -18,13 +18,13 @@ const Landing = ({ home, site }: { home: HomeContent; site: SiteSettings }) => {
                     <LiveClock timezone={site.timezone} />
                 </MagneticEffect>
             </div>
-            <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-10 leading-[14vw] lg:leading-[10vw] 2xl:leading-[9rem] font-medium tracking-[-0.3rem]">
-                <div className='flex flex-col items-center justify-center text-center text-primary-foreground text-[18vw] lg:text-[14vw] 2xl:text-[12rem]'>
+            <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-10 leading-[15vw] lg:leading-[10vw] 2xl:leading-[9rem] font-medium tracking-[-0.15rem] lg:tracking-[-0.3rem]">
+                <div className='flex flex-col items-center justify-center text-center text-primary-foreground text-[16vw] lg:text-[14vw] 2xl:text-[12rem]'>
                     {heroLines.map((line, index) =>
                         index === lastIndex ? (
                             <div className="relative" key={`hero-${index}`}>
                                 <ShinyText text={line} disabled={false} speed={3} />
-                                <div className='text-[1rem] leading-[1.4rem] tracking-[-0.07rem] absolute top-[14vw] lg:top-[10vw] left-1/2 transform -translate-x-1/2 lg:left-0 lg:transform-none w-[30rem] uppercase font-normal'>
+                                <div className='mt-5 text-[0.8rem] leading-[1.25rem] tracking-[-0.02rem] uppercase font-normal lg:mt-0 lg:absolute lg:top-[11.5vw] 2xl:top-[10rem] lg:left-0 lg:w-[30rem] lg:text-[1rem] lg:leading-[1.4rem] lg:tracking-[-0.07rem]'>
                                     {home.taglineLines.map((tagline, tagIndex) => (
                                         <Fragment key={`tagline-${tagIndex}`}>
                                             {tagIndex > 0 && <br />}
