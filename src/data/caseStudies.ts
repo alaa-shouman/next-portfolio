@@ -54,7 +54,7 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: "weel-driver",
     name: "WEEL Driver",
-    tagline: "A driver app shipped in 3 days, and the platform that has run 40,000+ trips since.",
+    tagline: "A driver app shipped in 3 days, and the platform I have run in production since.",
     summary:
       "WEEL runs rides and deliveries for businesses in Dubai. It needed its own driver app instead of a third-party one, without breaking the integrations its business customers already relied on. I built the app, a teammate built the first backend, and we shipped in 3 days. Since then I have led the driver app and the driver backend.",
     video: "/videos/weel-driver.mp4",
@@ -70,13 +70,10 @@ export const caseStudies: CaseStudy[] = [
     ],
     stats: [
       { value: "3 days", label: "to ship the first version" },
-      { value: "40,000+", label: "trips completed" },
-      { value: "795,000+", label: "customer webhooks delivered" },
-      { value: "11,000+", label: "invoices and driver bills synced to Zoho" },
-      { value: "200", label: "drivers, 80 online at peak" },
-      { value: "15", label: "services we deploy and run, two engineers" },
+      { value: "2", label: "engineers on the platform" },
+      { value: "15", label: "services we deploy and run" },
+      { value: "iOS + Android", label: "one React Native codebase" },
     ],
-    statsNote: "Numbers as of December 2026.",
     intro: [
       {
         heading: "The problem",
@@ -100,15 +97,15 @@ export const caseStudies: CaseStudy[] = [
         choice:
           "We emit the same events from our own pipeline and check them against a recorded window of the old provider's real events. Every status change goes through one function with an ordering guard, so a late or repeated event can never move an order backwards.",
         result:
-          "Customers kept their existing integrations through the switch. 795,000+ webhooks delivered so far, each signed and retried with backoff; the few that keep failing land in a dead-letter queue that we replay.",
+          "Customers kept their existing integrations through the switch. Every webhook is signed and retried with backoff; the few that keep failing land in a dead-letter queue that we replay.",
       },
       {
         title: "Move the APIs next to the database",
         problem:
-          "Our Postgres lives in Seoul, but the APIs and background jobs ran in Paris and Frankfurt. Every request crossed Eurasia several times before a driver saw a response.",
-        options: "Migrate the database to Europe, add read replicas, or move the compute to the database.",
+          "Our managed Postgres runs in East Asia, but the APIs and background jobs ran in Europe. Every request crossed continents several times before a driver saw a response.",
+        options: "Migrate the database, or move the compute to the database.",
         choice:
-          "Moving the database meant a risky live migration with money tables in it. Compute is stateless, so I moved the driver API, admin API, webhook services and jobs to Fly.io's Tokyo region, a short hop from Seoul.",
+          "Moving the database meant a risky live migration with money tables in it. Compute is stateless, so I moved the driver API, admin API, webhook services and jobs to the hosting region closest to the database.",
         result:
           "Every database round trip went from cross-continent to regional, with no data migration and a one-line revert per service.",
       },
@@ -118,15 +115,15 @@ export const caseStudies: CaseStudy[] = [
           "Customer invoices and driver payouts both come from the same trip data. A wrong distance or a missed discount reaches a customer's invoice and a driver's pay at once.",
         options: "Review every invoice by hand, trust the data and fix mistakes later, or hold only the orders that look wrong.",
         choice:
-          "An audit step flags orders whose numbers do not add up and holds them before they are pushed to Zoho Books. Every fix updates the invoice line and the driver bill together, and paid documents are never touched.",
+          "An audit step flags orders whose numbers do not add up and holds them before they are pushed to the accounting system. Every fix updates the invoice line and the driver bill together, and paid documents are never touched.",
         result:
-          "11,000+ invoices and driver bills synced to Zoho, with finance reviewing a short list of flagged orders instead of every line.",
+          "Finance reviews a short list of flagged orders instead of every invoice line.",
       },
     ],
     incident: {
       heading: "Incident: a release crashed the trip screen for every driver",
       points: [
-        "Symptom: right after an over-the-air release on 16 November, drivers opening a trip saw \"Something went wrong\". It hit every driver, not only users of the new feature.",
+        "Symptom: right after an over-the-air release, drivers opening a trip saw \"Something went wrong\". It hit every driver, not only users of the new feature.",
         "Diagnosis: the app uses React Compiler, which only treats functions named use* as hooks. A new state store was named proofStore, so the compiler memoized the call, the hook order changed and the screen threw.",
         "Fix: renamed it to useOperatorProofStore and shipped a new over-the-air update. The fix was committed 41 minutes after the release.",
         "After: type checks, lint and tests had all passed on the broken build; only a real device caught it. Every update that touches a shared screen now gets a device test first, and stores must use the use prefix.",
@@ -140,7 +137,7 @@ export const caseStudies: CaseStudy[] = [
       { src: "/work/weel-driver/05-earnings.jpg", alt: "Earnings screen with a monthly total, daily bars and a fare breakdown", caption: "Earnings" },
       { src: "/work/weel-driver/06-gold-unlocked.jpg", alt: "Profile screen with the points total and the Gold tier unlocked", caption: "Points and Gold" },
     ],
-    stack: ["React Native", "Expo", "TypeScript", "Python / Django", "PostgreSQL", "WebSockets", "Fly.io", "Zoho Books API"],
+    stack: ["React Native", "Expo", "TypeScript", "Python / Django", "PostgreSQL", "WebSockets", "Fly.io", "REST integrations"],
     links: [{ label: "Download the app", href: "https://dispatch.weel.ae/download" }],
   },
   {

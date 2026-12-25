@@ -1,13 +1,13 @@
 const boxes = [
   { x: 20, y: 40, w: 190, h: 74, title: "Driver app", sub: "React Native · Expo" },
-  { x: 290, y: 40, w: 220, h: 74, title: "Driver API", sub: "Django · WebSockets · Tokyo" },
-  { x: 590, y: 40, w: 190, h: 74, title: "PostgreSQL", sub: "Seoul" },
+  { x: 290, y: 40, w: 220, h: 74, title: "Driver API", sub: "Django · WebSockets" },
+  { x: 590, y: 40, w: 190, h: 74, title: "PostgreSQL", sub: "managed, same region" },
   { x: 290, y: 186, w: 220, h: 74, title: "Status pipeline", sub: "ordering guard · one writer" },
   { x: 590, y: 186, w: 190, h: 74, title: "Webhook outbox", sub: "signed · retries · dead letter" },
   { x: 20, y: 186, w: 190, h: 74, title: "Dispatch", sub: "groups orders into trips" },
   { x: 590, y: 316, w: 190, h: 64, title: "Customer systems", sub: "business integrations" },
   { x: 290, y: 316, w: 220, h: 64, title: "Jobs + audit", sub: "flags bad orders" },
-  { x: 20, y: 316, w: 190, h: 64, title: "Zoho Books", sub: "invoices + driver bills" },
+  { x: 20, y: 316, w: 190, h: 64, title: "Accounting", sub: "invoices + driver bills" },
 ];
 
 const arrows = [
@@ -31,9 +31,9 @@ const DriverArchitecture = ({ accent }: { accent: string }) => (
     >
       <title id="arch-title">WEEL Driver architecture</title>
       <desc id="arch-desc">
-        The driver app talks to the Driver API over WebSockets. The API runs in Tokyo next to PostgreSQL in Seoul. Status
+        The driver app talks to the Driver API over WebSockets. The API runs in the same region as PostgreSQL. Status
         events go through one pipeline with an ordering guard into a signed webhook outbox that delivers to customer systems.
-        Dispatch builds and offers trips. Jobs audit orders and push invoices and driver bills to Zoho Books.
+        Dispatch builds and offers trips. Jobs audit orders and push invoices and driver bills to the accounting system.
       </desc>
       <defs>
         <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
