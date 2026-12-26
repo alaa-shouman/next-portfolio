@@ -3,7 +3,7 @@ import FeaturedCard from '@/components/card/FeaturedCard'
 import Heading from '@/components/heading/Heading'
 import { useState } from 'react'
 import type { Project, SectionHeading } from '@/types/content'
-import { caseStudyHrefForProject, privateCardFor } from '@/data/caseStudies'
+import { caseStudyHrefForProject } from '@/data/caseStudies'
 
 const Featured = ({
     heading,
@@ -22,27 +22,24 @@ const Featured = ({
                 title_2={heading.titleLine2}
             />
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {projects.map((project, index) => {
-                    const privateCard = privateCardFor(project.id);
-                    return (
+                {projects.map((project, index) => (
                     <FeaturedCard
                         key={project.id}
                         logo=""
                         title={project.title}
                         tag={project.tag}
-                        description={privateCard?.description ?? project.description}
-                        image={privateCard ? undefined : project.image?.url}
-                        video={privateCard ? undefined : project.video}
+                        description={project.description}
+                        image={project.image?.url}
+                        video={project.video}
                         active={activeCard === index}
                         onClick={() => setActiveCard(index)}
-                        link={privateCard ? "" : project.link ?? ""}
-                        googlePlay={privateCard ? undefined : project.googlePlay}
-                        appStore={privateCard ? undefined : project.appStore}
+                        link={project.link ?? ""}
+                        googlePlay={project.googlePlay}
+                        appStore={project.appStore}
                         technologies={project.technologies}
                         caseStudyHref={caseStudyHrefForProject(project.id)}
                     />
-                    );
-                })}
+                ))}
             </div>
         </div>
     )

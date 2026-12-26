@@ -4,6 +4,7 @@ import { client } from "./client";
 import { REVALIDATE_SECONDS } from "./config";
 import { HOME_QUERY } from "./queries";
 import { resolveImage } from "./image";
+import { privateCardFor } from "@/data/caseStudies";
 import type {
   PortfolioContent,
   SectionHeading,
@@ -182,19 +183,26 @@ export async function getPortfolioContent(): Promise<PortfolioContent> {
       background: (about?.background ?? []) as PortableTextBlock[],
       resumeIntro: about?.resumeIntro ?? "",
     },
-    projects: (result.projects ?? []).map((project) => ({
-      id: project._id,
-      title: project.title ?? "",
-      tag: project.tag ?? "",
-      description: project.description ?? undefined,
-      video: project.video ?? undefined,
-      credits: project.credits ?? undefined,
-      link: project.link ?? undefined,
-      googlePlay: project.googlePlay ?? undefined,
-      appStore: project.appStore ?? undefined,
-      image: resolveImage(project.image),
-      technologies: badges(project.technologies),
-    })),
+    projects: (result.projects ?? []).map((project) => {
+      const base = {
+        id: project._id,
+        title: project.title ?? "",
+        tag: project.tag ?? "",
+        description: project.description ?? undefined,
+        video: project.video ?? undefined,
+        credits: project.credits ?? undefined,
+        link: project.link ?? undefined,
+        googlePlay: project.googlePlay ?? undefined,
+        appStore: project.appStore ?? undefined,
+        image: resolveImage(project.image),
+        technologies: badges(project.technologies),
+      };
+      // Applied server-side so the Sanity media, store links and long description never reach the page payload.
+      const privateCard = privateCardFor(project._id);
+      return privateCard
+        ? { ...base, ...privateCard, video: undefined, link: undefined, googlePlay: undefined, appStore: undefined, image: undefined }
+        : base;
+    }),
     experience: timeline(result.experience),
     education: timeline(result.education),
     certifications: timeline(result.certifications),
