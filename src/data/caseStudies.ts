@@ -33,9 +33,9 @@ export interface CaseStudy {
   name: string;
   tagline: string;
   summary: string;
-  video: string;
-  poster: string;
-  ogImage: string;
+  video?: string;
+  poster?: string;
+  ogImage?: string;
   accent: string;
   updated: string;
   facts: { label: string; value: string }[];
@@ -49,158 +49,74 @@ export interface CaseStudy {
   links: CaseStudyLink[];
 }
 
+const EMPLOYER_NOTE =
+  "Built as an employee of WEEL, which owns the product. I keep screens, internals and business details private.";
+
 export const caseStudies: CaseStudy[] = [
   {
     slug: "weel-driver",
     name: "WEEL Driver",
-    tagline: "A driver app shipped in 3 days, and the platform I have run in production since.",
+    tagline: "The driver app for a Dubai ride and delivery company, shipped to production with one teammate.",
     summary:
-      "WEEL runs rides and deliveries for businesses in Dubai. It needed its own driver app instead of a third-party one, without breaking the integrations its business customers already relied on. I built the app, a teammate built the first backend, and we shipped in 3 days. Since then I have led the driver app and the driver backend.",
-    video: "/videos/weel-driver.mp4",
-    poster: "/work/weel-driver/poster.jpg",
-    ogImage: "/work/weel-driver/og.jpg",
+      "The goal was to give WEEL's drivers one app to go online, receive trips and complete them. I build the React Native app and work on the driver backend behind it.",
     accent: "#F5B83D",
-    updated: "2026-12-25",
+    updated: "2026-12-26",
     facts: [
-      { label: "My role", value: "Lead on the driver app and driver backend" },
-      { label: "Team", value: "2 engineers" },
+      { label: "My role", value: "Mobile and backend engineer" },
+      { label: "Company", value: "WEEL, Dubai" },
       { label: "Since", value: "May 2026" },
       { label: "Platforms", value: "iOS + Android" },
-    ],
-    stats: [
-      { value: "3 days", label: "to ship the first version" },
-      { value: "2", label: "engineers on the platform" },
-      { value: "15", label: "services we deploy and run" },
-      { value: "iOS + Android", label: "one React Native codebase" },
-    ],
-    intro: [
-      {
-        heading: "The problem",
-        body:
-          "Drivers were on a third-party app WEEL could not change. WEEL needed its own driver app, fast, and the business customers already integrated with WEEL had to keep working through the switch.",
-      },
-      {
-        heading: "The 3-day launch",
-        body:
-          "I built the React Native app while my teammate built the first backend. Version one did only what a driver needs to finish a trip: go online, get an offer, accept it, move through the stops and take proof of delivery. Schedules, earnings, points and chat came in the months after.",
-      },
-    ],
-    decisions: [
-      {
-        title: "Ship fixes over the air, not through the stores",
-        problem:
-          "A store release takes hours to days to review, and drivers update late. A bug in the trip flow would stop drivers working until every phone updated.",
-        options: "Store releases only, a remote kill switch per feature, or over-the-air JavaScript updates.",
-        choice:
-          "Over-the-air updates for everything that does not touch native code, with store builds reserved for native changes.",
-        result: "Most fixes reach every driver within minutes of release. It is what let us recover from the incident below in 41 minutes.",
-      },
-      {
-        title: "Keep location reporting alive with the screen off",
-        problem:
-          "Drivers lock their phones between stops. If location stops when the app is in the background, customers lose live tracking mid-trip.",
-        options: "Foreground-only tracking, polling when the app opens, or a background location task.",
-        choice:
-          "A background location task that keeps reporting while the phone is locked, with batching so it does not drain the battery.",
-        result: "Tracking keeps working through a whole shift, on both iOS and Android.",
-      },
-      {
-        title: "Move the APIs next to the database",
-        problem:
-          "Our managed database runs in one region, but the APIs and background jobs ran on another continent. Every request crossed continents several times before a driver saw a response.",
-        options: "Migrate the database, or move the compute to the database.",
-        choice:
-          "Moving the database meant a risky live migration. Compute is stateless, so I moved the APIs and jobs to the hosting region closest to the database.",
-        result: "Every database round trip became regional, with no data migration and a one-line revert per service.",
-      },
-    ],
-    incident: {
-      heading: "Incident: a release crashed the trip screen for every driver",
-      points: [
-        "Symptom: right after an over-the-air release, drivers opening a trip saw \"Something went wrong\". It hit every driver, not only users of the new feature.",
-        "Diagnosis: the app uses React Compiler, which only treats functions named use* as hooks. A new state store was not named that way, so the compiler memoized the call, the hook order changed and the screen threw.",
-        "Fix: renamed the store and shipped a new over-the-air update. The fix was committed 41 minutes after the release.",
-        "After: type checks, lint and tests had all passed on the broken build; only a real device caught it. Every update that touches a shared screen now gets a device test first, and stores must use the use prefix.",
-      ],
-    },
-    shots: [
-      { src: "/work/weel-driver/01-online.jpg", alt: "Home screen with the online toggle, a reliability score of 92 and a waiting-for-trip state", caption: "Go online" },
-      { src: "/work/weel-driver/02-availability.jpg", alt: "Availability screen where drivers choose tomorrow's start and finish time", caption: "Set your own hours" },
-      { src: "/work/weel-driver/03-schedule.jpg", alt: "Schedule screen showing the next assigned trip with time, stops and distance", caption: "Next pickup" },
-      { src: "/work/weel-driver/04-performance.jpg", alt: "Performance screen with orders delivered, on-time rate, acceptance rate and rating", caption: "On-time rate" },
-      { src: "/work/weel-driver/05-earnings.jpg", alt: "Earnings screen with a monthly total, daily bars and a fare breakdown", caption: "Earnings" },
-      { src: "/work/weel-driver/06-gold-unlocked.jpg", alt: "Profile screen with the points total and the Gold tier unlocked", caption: "Points and Gold" },
-    ],
-    stack: ["React Native", "Expo", "TypeScript", "Python / Django", "PostgreSQL", "WebSockets"],
-    links: [{ label: "Download the app", href: "https://dispatch.weel.ae/download" }],
-  },
-  {
-    slug: "weel-ride",
-    name: "WEEL Ride",
-    tagline: "The booking app for WEEL's business and personal riders, built solo.",
-    summary:
-      "WEEL Ride lets company departments and personal riders in Dubai book, track and manage WEEL rides. I built it alone, from the first commit on 29 October 2026, on top of WEEL's existing booking API. It is on the App Store, with an Android build at weel.ae/app.",
-    video: "/videos/weel-ride.mp4",
-    poster: "/work/weel-ride/poster.jpg",
-    ogImage: "/work/weel-ride/og.jpg",
-    accent: "#2563EB",
-    updated: "2026-12-25",
-    facts: [
-      { label: "My role", value: "Solo engineer" },
-      { label: "Started", value: "October 2026" },
-      { label: "Platforms", value: "iOS (App Store) + Android" },
-      { label: "Users", value: "Company departments and personal riders" },
     ],
     stats: [],
     intro: [
       {
-        heading: "The problem",
-        body:
-          "Business customers booked WEEL rides from the weel.ae web dashboard. They wanted the same power in their pocket: book for any employee, see every ride their department booked, and find a ride by rider, phone, order ID or their own ERP ID. Personal riders needed the simple version of the same flow.",
-      },
-      {
-        heading: "What I built",
+        heading: "What I worked on",
         points: [
-          "Leave now or book ahead, with a pickup window or a set time.",
-          "Pin the exact meeting spot on the map, and plan the return trip in the same flow.",
-          "Live tracking of the assigned driver.",
-          "Saved places, and ride history with search and one-tap rebooking.",
-          "Department roles: members can see rides; only owners and admins can change them or open invoices.",
+          "Built the React Native app with one teammate and took it from code to production in 3 days.",
+          "The core trip flow: going online, receiving and accepting trips, moving through stops and proof of delivery.",
+          "Location updates that keep working while the phone is locked.",
+          "Over-the-air updates, so most fixes reach drivers without waiting for a store release.",
+          "Backend work in Python / Django and PostgreSQL for the driver side.",
         ],
       },
+      { heading: "Note", body: EMPLOYER_NOTE },
     ],
-    decisions: [
+    decisions: [],
+    shots: [],
+    stack: ["React Native", "Expo", "TypeScript", "Python / Django", "PostgreSQL", "WebSockets"],
+    links: [],
+  },
+  {
+    slug: "weel-ride",
+    name: "WEEL Ride",
+    tagline: "The booking app for WEEL's riders in Dubai, which I built as the only engineer.",
+    summary:
+      "The goal was to let WEEL's business and personal riders book and follow their rides from their phone. I built the app on its own, on top of WEEL's existing booking API.",
+    accent: "#2563EB",
+    updated: "2026-12-26",
+    facts: [
+      { label: "My role", value: "Solo mobile engineer" },
+      { label: "Company", value: "WEEL, Dubai" },
+      { label: "Started", value: "October 2026" },
+      { label: "Platforms", value: "iOS + Android" },
+    ],
+    stats: [],
+    intro: [
       {
-        title: "Show money, never compute it",
-        problem:
-          "Prices follow business rules that change. If the app calculated any amount itself, sooner or later the app and the invoice would disagree.",
-        options: "Mirror the rules in the app, or treat the server as the only source of every amount.",
-        choice: "The app never computes an amount. It shows what the server returns and only formats it, in dirhams and Dubai time.",
-        result: "There is no second copy of the pricing rules to drift, so what a rider sees is what lands on the company's invoice.",
+        heading: "What I worked on",
+        points: [
+          "Built the app end to end in React Native and Expo, from the first commit to the App Store.",
+          "Booking a ride now or ahead, with live tracking of the driver.",
+          "Saved places and ride history.",
+          "A typed API layer: every response is checked with zod, and server data lives in TanStack Query.",
+        ],
       },
-      {
-        title: "Validate every response at the boundary",
-        problem:
-          "The app talks to a backend that keeps evolving for the web dashboard. A renamed field would otherwise crash a screen deep inside the app.",
-        options: "Trust the TypeScript types, or parse every response at runtime.",
-        choice:
-          "Every response is parsed with a zod schema in one layer before any screen sees it, and server data lives in TanStack Query, never in app state.",
-        result: "A contract change fails loudly in one known place with a clear error, instead of as a blank screen for a rider.",
-      },
+      { heading: "Note", body: EMPLOYER_NOTE },
     ],
-    shots: [
-      { src: "/work/weel-ride/01-ride.jpg", alt: "Home screen with a where-to search, ride now or reserve, and saved places", caption: "Book a ride" },
-      { src: "/work/weel-ride/02-reserve.jpg", alt: "Timing screen: pickup within 30 minutes or reserve for later", caption: "Now or later" },
-      { src: "/work/weel-ride/03-pickup.jpg", alt: "Map screen where the rider drags a pin to confirm the pickup spot", caption: "Pin the pickup" },
-      { src: "/work/weel-ride/04-return.jpg", alt: "Return trip screen with one way or round trip options", caption: "Return trip" },
-      { src: "/work/weel-ride/05-places.jpg", alt: "Add place screen with a name and an address", caption: "Saved places" },
-      { src: "/work/weel-ride/06-rebook.jpg", alt: "Activity screen listing past rides with search by rider, phone, order ID or ERP ID and rebook buttons", caption: "Rebook" },
-    ],
+    decisions: [],
+    shots: [],
     stack: ["React Native", "Expo", "TypeScript", "TanStack Query", "zod", "Zustand", "NativeWind"],
-    links: [
-      { label: "Get it on the App Store", href: "https://apps.apple.com/ae/app/weel-ride/id6832452703" },
-      { label: "iOS and Android: weel.ae/app", href: "https://weel.ae/app" },
-    ],
+    links: [],
   },
 ];
 
@@ -210,6 +126,19 @@ export const getCaseStudy = (slug: string) => caseStudies.find((c) => c.slug ===
 const caseStudyByProjectId: Record<string, string> = {
   "25bf9fe2-c1e8-4724-ac96-299e75606e53": "weel-driver",
   "9ab6d426-864d-48e0-b310-d7987c25948f": "weel-ride",
+};
+
+// Overrides the Sanity card so the homepage shows no media, store links or product details for employer-owned apps.
+const privateCardDescription: Record<string, string> = {
+  "25bf9fe2-c1e8-4724-ac96-299e75606e53":
+    "The driver app for a Dubai ride and delivery company. With one teammate I took the React Native app from code to production in 3 days, and I work on the Django + PostgreSQL backend behind it.",
+  "9ab6d426-864d-48e0-b310-d7987c25948f":
+    "The booking app for WEEL's riders in Dubai, which I built solo in React Native and Expo on top of the existing booking API.",
+};
+
+export const privateCardFor = (projectId: string) => {
+  const description = privateCardDescription[projectId];
+  return description ? { description } : undefined;
 };
 
 export const caseStudyHrefForProject = (projectId: string) => {

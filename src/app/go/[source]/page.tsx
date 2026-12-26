@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: { params: Promise<{ source: s
       title,
       description: study.tagline,
       url: `/work/${study.slug}`,
-      images: [{ url: study.ogImage, width: 1200, height: 630 }],
+      ...(study.ogImage && { images: [{ url: study.ogImage, width: 1200, height: 630 }] }),
     },
   };
 }

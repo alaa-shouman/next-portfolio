@@ -33,9 +33,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       title,
       description: study.tagline,
       url,
-      images: [{ url: study.ogImage, width: 1200, height: 630, alt: `${study.name} case study` }],
+      ...(study.ogImage && { images: [{ url: study.ogImage, width: 1200, height: 630, alt: `${study.name} case study` }] }),
     },
-    twitter: { card: "summary_large_image", title, description: study.tagline, images: [study.ogImage] },
+    twitter: { card: "summary_large_image", title, description: study.tagline, ...(study.ogImage && { images: [study.ogImage] }) },
   };
 }
 
@@ -98,9 +98,11 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
           <p className="intro-up-3 mt-6 max-w-3xl text-xl text-balance text-primary-foreground/80 md:text-2xl">{study.tagline}</p>
         </header>
 
-        <div className="intro-up-3 mt-10 overflow-hidden rounded-2xl border border-border bg-secondary-background">
-          <CaseVideo src={study.video} poster={study.poster} label={study.name} />
-        </div>
+        {study.video && (
+          <div className="intro-up-3 mt-10 overflow-hidden rounded-2xl border border-border bg-secondary-background">
+            <CaseVideo src={study.video} poster={study.poster} label={study.name} />
+          </div>
+        )}
 
         <dl className="reveal mt-8 grid grid-cols-2 gap-4 md:grid-cols-4">
           {study.facts.map((fact) => (
@@ -138,6 +140,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
           ))}
 
 
+          {study.decisions.length > 0 && (
           <section aria-labelledby="decisions-heading">
             <h2 id="decisions-heading" className="reveal font-oswald text-5xl font-normal md:text-7xl">
               Key decisions
@@ -168,10 +171,12 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
               ))}
             </div>
           </section>
+          )}
 
           {study.incident && <TextSection section={study.incident} accent={study.accent} />}
         </div>
 
+        {study.shots.length > 0 && (
         <section aria-labelledby="screens-heading" className="mt-20">
           <h2 id="screens-heading" className="reveal font-oswald text-5xl font-normal md:text-7xl">
             Screens
@@ -194,6 +199,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
             ))}
           </div>
         </section>
+        )}
 
         <div className="mt-16">
           <Section heading="Stack">
@@ -207,6 +213,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
           </Section>
         </div>
 
+        {study.links.length > 0 && (
         <div className="reveal mt-16 flex flex-wrap gap-3">
           {study.links.map((link) => (
             <a
@@ -221,6 +228,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
             </a>
           ))}
         </div>
+        )}
 
         {next.slug !== study.slug && (
           <Link href={`/work/${next.slug}`} className="group mt-24 flex items-center justify-between border-t border-border pt-8">

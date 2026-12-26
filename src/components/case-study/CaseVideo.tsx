@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { FaPause, FaPlay } from "react-icons/fa";
 
-const CaseVideo = ({ src, poster, label }: { src: string; poster: string; label: string }) => {
+const CaseVideo = ({ src, poster, label }: { src: string; poster?: string; label: string }) => {
   const ref = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
 
