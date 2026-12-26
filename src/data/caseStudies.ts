@@ -50,7 +50,7 @@ export interface CaseStudy {
 }
 
 const EMPLOYER_NOTE =
-  "Built as an employee of WEEL, which owns the product. I keep screens, internals and business details private.";
+  "Built as an employee of WEEL, which owns the product. I keep internals and business details private.";
 
 export const caseStudies: CaseStudy[] = [
   {
@@ -90,6 +90,8 @@ export const caseStudies: CaseStudy[] = [
     slug: "weel-ride",
     name: "WEEL Ride",
     tagline: "The booking app for WEEL's riders in Dubai, which I built as the only engineer.",
+    video: "/videos/weel-ride.mp4",
+    poster: "/work/weel-ride/poster.jpg",
     summary:
       "The goal was to let WEEL's business and personal riders book and follow their rides from their phone. I built the app on its own, on top of WEEL's existing booking API.",
     accent: "#2563EB",
@@ -116,7 +118,7 @@ export const caseStudies: CaseStudy[] = [
     decisions: [],
     shots: [],
     stack: ["React Native", "Expo", "TypeScript", "TanStack Query", "zod", "Zustand", "NativeWind"],
-    links: [],
+    links: [{ label: "Get it on the App Store", href: "https://apps.apple.com/ae/app/weel-ride/id6832452703" }],
   },
 ];
 
@@ -128,18 +130,27 @@ const caseStudyByProjectId: Record<string, string> = {
   "9ab6d426-864d-48e0-b310-d7987c25948f": "weel-ride",
 };
 
-// Overrides the Sanity card so the homepage shows no media, store links or product details for employer-owned apps.
-const privateCardDescription: Record<string, string> = {
-  "25bf9fe2-c1e8-4724-ac96-299e75606e53":
-    "The driver app for a Dubai ride and delivery company. With one teammate I took the React Native app from code to production in 3 days, and I work on the Django + PostgreSQL backend behind it.",
-  "9ab6d426-864d-48e0-b310-d7987c25948f":
-    "The booking app for WEEL's riders in Dubai, which I built solo in React Native and Expo on top of the existing booking API.",
+// Overrides the Sanity card for employer-owned apps: short description, and media or store links only where public.
+interface PrivateCard {
+  description: string;
+  showVideo?: boolean;
+  showAppStore?: boolean;
+}
+
+const privateCards: Record<string, PrivateCard> = {
+  "25bf9fe2-c1e8-4724-ac96-299e75606e53": {
+    description:
+      "The driver app for a Dubai ride and delivery company. With one teammate I took the React Native app from code to production in 3 days, and I work on the Django + PostgreSQL backend behind it.",
+  },
+  "9ab6d426-864d-48e0-b310-d7987c25948f": {
+    description:
+      "The booking app for WEEL's riders in Dubai, which I built solo in React Native and Expo on top of the existing booking API.",
+    showVideo: true,
+    showAppStore: true,
+  },
 };
 
-export const privateCardFor = (projectId: string) => {
-  const description = privateCardDescription[projectId];
-  return description ? { description } : undefined;
-};
+export const privateCardFor = (projectId: string): PrivateCard | undefined => privateCards[projectId];
 
 export const caseStudyHrefForProject = (projectId: string) => {
   const slug = caseStudyByProjectId[projectId];

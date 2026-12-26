@@ -200,7 +200,15 @@ export async function getPortfolioContent(): Promise<PortfolioContent> {
       // Applied server-side so the Sanity media, store links and long description never reach the page payload.
       const privateCard = privateCardFor(project._id);
       return privateCard
-        ? { ...base, ...privateCard, video: undefined, link: undefined, googlePlay: undefined, appStore: undefined, image: undefined }
+        ? {
+            ...base,
+            description: privateCard.description,
+            video: privateCard.showVideo ? base.video : undefined,
+            appStore: privateCard.showAppStore ? base.appStore : undefined,
+            link: undefined,
+            googlePlay: undefined,
+            image: undefined,
+          }
         : base;
     }),
     experience: timeline(result.experience),
