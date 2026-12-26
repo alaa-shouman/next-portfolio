@@ -56,7 +56,7 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: "weel-driver",
     name: "WEEL Driver",
-    tagline: "The driver app for a Dubai ride and delivery company, shipped to production with one teammate.",
+    tagline: "The driver app for a Dubai ride and delivery company: launched in 3 days with one teammate, stable under real load since.",
     video: "/videos/weel-driver.mp4",
     poster: "/work/weel-driver/poster.jpg",
     summary:
@@ -74,7 +74,7 @@ export const caseStudies: CaseStudy[] = [
       {
         heading: "What I worked on",
         points: [
-          "Built the React Native app with one teammate and took it from code to production in 3 days.",
+          "Built the React Native app with one teammate, launched it in 3 days, and have kept it stable in daily production for hundreds of drivers since.",
           "The core trip flow: going online, receiving and accepting trips, moving through stops and proof of delivery.",
           "Location updates that keep working while the phone is locked.",
           "Over-the-air updates, so most fixes reach drivers without waiting for a store release.",
@@ -109,9 +109,9 @@ export const caseStudies: CaseStudy[] = [
       {
         heading: "What I worked on",
         points: [
-          "Built the app end to end in React Native and Expo, from the first commit to the App Store.",
+          "Built the app solo in React Native and Expo, from the first commit to its App Store release.",
           "Booking a ride now or ahead, with live tracking of the driver.",
-          "Saved places and ride history.",
+          "Saved places and ride history with one-tap rebooking.",
           "A typed API layer: every response is checked with zod, and server data lives in TanStack Query.",
         ],
       },
@@ -142,12 +142,12 @@ interface PrivateCard {
 const privateCards: Record<string, PrivateCard> = {
   "25bf9fe2-c1e8-4724-ac96-299e75606e53": {
     description:
-      "The driver app for a Dubai ride and delivery company. With one teammate I took the React Native app from code to production in 3 days, and I work on the Django + PostgreSQL backend behind it.",
+      "The driver app for a Dubai ride and delivery company. With one teammate I launched the React Native app in 3 days and have kept it stable for hundreds of drivers since; I also work on the Django + PostgreSQL backend behind it.",
     showVideo: true,
   },
   "9ab6d426-864d-48e0-b310-d7987c25948f": {
     description:
-      "The booking app for WEEL's riders in Dubai, which I built solo in React Native and Expo on top of the existing booking API.",
+      "The booking app for WEEL's riders in Dubai, which I built solo in React Native and Expo and released on the App Store: booking now or ahead, live tracking, saved places and ride history.",
     showVideo: true,
     showAppStore: true,
   },
