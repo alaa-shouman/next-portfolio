@@ -57,6 +57,8 @@ export const caseStudies: CaseStudy[] = [
     slug: "weel-driver",
     name: "WEEL Driver",
     tagline: "The driver app for a Dubai ride and delivery company, shipped to production with one teammate.",
+    video: "/videos/weel-driver.mp4",
+    poster: "/work/weel-driver/poster.jpg",
     summary:
       "The goal was to give WEEL's drivers one app to go online, receive trips and complete them. I build the React Native app and work on the driver backend behind it.",
     accent: "#F5B83D",
@@ -141,6 +143,7 @@ const privateCards: Record<string, PrivateCard> = {
   "25bf9fe2-c1e8-4724-ac96-299e75606e53": {
     description:
       "The driver app for a Dubai ride and delivery company. With one teammate I took the React Native app from code to production in 3 days, and I work on the Django + PostgreSQL backend behind it.",
+    showVideo: true,
   },
   "9ab6d426-864d-48e0-b310-d7987c25948f": {
     description:
